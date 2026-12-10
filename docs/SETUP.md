@@ -11,9 +11,17 @@ export OPENROUTER_API_KEY=sk-or-...
 To use a local Ollama instead:
 
 ```bash
-export MENTOR_URL=http://192.0.2.50:11434/v1
+export MENTOR_URL=http://localhost:11434/v1
 export MENTOR_API_KEY=ollama
 export MENTOR_MODEL=qwen3:8b
+```
+
+The endpoint must be `https://` unless the host is `localhost`, `127.0.0.1` or `::1`. For an Ollama elsewhere on your
+LAN over plain http, opt in explicitly (the diff and key travel unencrypted):
+
+```bash
+export MENTOR_URL=http://192.0.2.50:11434/v1
+export MENTOR_ALLOW_INSECURE_HTTP=1
 ```
 
 ## Model
@@ -36,6 +44,5 @@ export GITHUB_TOKEN=ghp_...
 
 ## Where findings come from
 
-`review.py` holds the system prompt and the diff fact-check. The verdict → GitHub review event mapping lives in
-`VERDICT_EVENT` (`approve` → `APPROVE`, `comment` → `COMMENT`, `changes` → `REQUEST_CHANGES`) if you wire it into your
-own bot; the CLI itself only prints.
+`review.py` holds the system prompt, the secret redaction (`redact`) and the diff fact-check (`check`). The CLI only
+prints; use `--fail-on high|medium|low` to make a CI job fail on a finding.
