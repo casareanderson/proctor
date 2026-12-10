@@ -16,7 +16,8 @@
 
 ### Added
 - Secret redaction before the diff (and PR title/description) is sent: private-key blocks, AWS key ids, GitHub
-  tokens, Slack tokens, `sk-` keys and `api_key`/`secret`/`token`/`password` assignments become `[REDACTED]`. The
+  tokens, Slack tokens, `sk-` keys, GitLab `glpat-` tokens, Google `AIza` keys, JWTs, `Bearer` tokens, passwords in
+  `scheme://user:pass@host` URLs and `api_key`/`secret`/`token`/`password` assignments become `[REDACTED]`. The
   result carries a `redactions` count and the CLI prints it.
 - Truncation is visible: `MAX_DIFF` is now 24,000 bytes cut on a line boundary; the result carries `truncated`,
   `reviewed_bytes` and `diff_bytes`; the CLI prints a `WARNING: diff truncated` line; the summary starts with

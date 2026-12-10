@@ -237,6 +237,28 @@ def test_redact_leaves_ordinary_code_alone():
     assert out == code and n == 0
 
 
+MORE_SECRETS = {
+    "bearer": ("+    -H 'Authorization: Bearer FAKEfakeFAKEfake0123456789'", "FAKEfakeFAKEfake0123456789"),
+    "url": ("+DB_URL=postgres://app:FAKEpassFAKE@db.example.test/app", "FAKEpassFAKE"),
+    "jwt": ("+JWT eyJmYWtlIjoiZmFrZSJ9.eyJmYWtlIjoiZmFrZSJ9.ZmFrZWZha2VmYWtl", "ZmFrZWZha2VmYWtl"),
+    "google": ("+GKEY AIza" + "FAKE" * 8 + "abc", "AIza" + "FAKE" * 8 + "abc"),
+    "gitlab": ("+GL glpat-" + "FAKE" * 5, "glpat-" + "FAKE" * 5),
+}
+
+
+@pytest.mark.parametrize("name", sorted(MORE_SECRETS))
+def test_redact_more_formats(name):
+    line, secret = MORE_SECRETS[name]
+    out, n = review.redact(line)
+    assert secret not in out and n == 1 and "[REDACTED]" in out
+
+
+def test_redact_keeps_code_that_builds_auth():
+    code = '+hdr = {"Authorization": "Bearer " + key}\n+url = f"https://{user}:{pw}@host/"\n+u = "https://example.test/x@y"\n'
+    out, n = review.redact(code)
+    assert out == code and n == 0
+
+
 def test_secrets_never_reach_the_request_body(fake_post):
     d = review.review(SECRET_DIFF, title="adds " + SECRETS["aws"], url="https://example.test/v1", key="k")
     raw = json.dumps(fake_post[0]["json"])

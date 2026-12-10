@@ -51,6 +51,14 @@ _SECRET_PATTERNS = [
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}"),                        # GitHub fine-grained PAT
     re.compile(r"\bxox[abposr]-[A-Za-z0-9-]{10,}"),                       # Slack
     re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"),                               # OpenAI / OpenRouter style
+    re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}"),                            # GitLab PAT
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}"),                               # Google API key
+    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"),  # JWT
+]
+# Patterns whose first group is context to keep and second group is the secret to replace.
+_VALUE_PATTERNS = [
+    re.compile(r"(?i)(\bbearer\s+)([A-Za-z0-9._~+/=-]{16,})"),              # Authorization: Bearer <token>
+    re.compile(r"(?i)(\b[a-z][a-z0-9+.-]*://[^\s:/@'\"]+:)([^\s@/'\"{}$<>]{4,})(?=@)"),  # scheme://user:pass@host (not {pw}/$PW templates)
 ]
 # key = value / key: value where the key name says it is a secret; only the value is replaced, so the reviewer can
 # still see (and report) that a secret was hard-coded. The value must end at a quote, space, , ; or end of line, so
@@ -87,6 +95,8 @@ def redact(text):
     text = _PRIVATE_KEY.sub(_key_block, text or "")
     for pat in _SECRET_PATTERNS:
         text = pat.sub(_whole, text)
+    for pat in _VALUE_PATTERNS:
+        text = pat.sub(_value, text)
     text = _GENERIC_SECRET.sub(_value, text)
     return text, n
 
