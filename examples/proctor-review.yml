@@ -1,0 +1,40 @@
+# Example only: this workflow is NOT active in the proctor repo. Copy it to .github/workflows/proctor-review.yml in
+# the repo you want reviewed, and add a repository secret named OPENROUTER_API_KEY (Settings -> Secrets and
+# variables -> Actions). proctor only reports; it never comments, approves or merges.
+#
+# Note: on pull requests from forks, GitHub does not pass repository secrets, so the review step is skipped there.
+name: proctor review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: casareanderson/proctor
+          # ref: <commit sha>   # pin a commit you have reviewed rather than tracking main
+          path: .proctor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install requests
+      - name: proctor
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # MENTOR_MODEL: qwen/qwen3.7-flash
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff "origin/${BASE_REF}...HEAD" > "$RUNNER_TEMP/diff.patch"
+          python .proctor/proctor diff "$RUNNER_TEMP/diff.patch"
+          # Optional: make a high-severity finding fail the check (exit 1). Replace the line above with:
+          # python .proctor/proctor diff "$RUNNER_TEMP/diff.patch" --fail-on high
